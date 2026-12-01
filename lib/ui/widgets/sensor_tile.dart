@@ -7,9 +7,12 @@ import 'package:smart_home_app/ui/widgets/icon_badge.dart';
 
 // Плитка з показником сенсора (температура, вологість тощо).
 class SensorTile extends StatelessWidget {
-  const SensorTile({required this.reading, super.key});
+  const SensorTile({required this.type, required this.value, super.key});
 
-  final SensorReading reading;
+  final SensorType type;
+
+  // Відформатоване значення або «—», якщо даних ще немає.
+  final String value;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +23,7 @@ class SensorTile extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           children: [
-            IconBadge(icon: reading.type.icon, color: reading.type.color),
+            IconBadge(icon: type.icon, color: type.color),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -28,7 +31,7 @@ class SensorTile extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    reading.value,
+                    value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleMedium?.copyWith(
@@ -36,7 +39,7 @@ class SensorTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    reading.type.label,
+                    type.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(

@@ -1,7 +1,9 @@
 import 'package:smart_home_app/domain/entities/device.dart';
-import 'package:smart_home_app/domain/entities/sensor_reading.dart';
+
+export 'package:smart_home_app/domain/errors.dart';
 
 // Контракт CRUD-операцій з пристроями користувача.
+// Реалізації кидають [AppException] з повідомленням для користувача.
 abstract interface class IDeviceRepository {
   Future<List<Device>> getDevices(String ownerEmail);
 
@@ -10,6 +12,4 @@ abstract interface class IDeviceRepository {
   Future<void> updateDevice(String ownerEmail, Device device);
 
   Future<void> deleteDevice(String ownerEmail, String deviceId);
-
-  Future<List<SensorReading>> getSensorReadings();
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
+import 'package:smart_home_app/domain/services/network_service.dart';
 import 'package:smart_home_app/domain/validators.dart';
 import 'package:smart_home_app/ui/routes/app_routes.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
@@ -11,15 +12,23 @@ import 'package:smart_home_app/ui/widgets/auth_layout.dart';
 import 'package:smart_home_app/ui/widgets/primary_button.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({required this.authRepository, super.key});
+  const RegistrationScreen({
+    required this.authRepository,
+    required this.networkService,
+    super.key,
+  });
 
   final IAuthRepository authRepository;
+  final INetworkService networkService;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
+  static const String _offlineMessage =
+      'Немає зʼєднання з інтернетом. Перевірте мережу та спробуйте ще раз.';
+
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
@@ -39,13 +48,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     try {
+      if (!await widget.networkService.isOnline()) {
+        if (mounted) showAppSnackBar(context, _offlineMessage, isError: true);
+        return;
+      }
       await widget.authRepository.register(
         name: _name.text,
         email: _email.text,
         password: _password.text,
       );
       if (mounted) context.go(AppRoutes.main);
-    } on AuthException catch (e) {
+    } on AppException catch (e) {
       if (mounted) showAppSnackBar(context, e.message, isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);

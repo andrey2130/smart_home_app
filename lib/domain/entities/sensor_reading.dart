@@ -1,9 +1,14 @@
 enum SensorType { temperature, humidity, light, power }
 
-// Показник сенсора для блоку «Клімат».
+// Показник сенсора, отриманий від IoT-пристрою.
 class SensorReading {
-  const SensorReading({required this.type, required this.value});
+  const SensorReading({
+    required this.type,
+    required this.value,
+    required this.receivedAt,
+  });
 
   final SensorType type;
-  final String value;
+  final double value;
+  final DateTime receivedAt;
 }

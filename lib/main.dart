@@ -1,29 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:smart_home_app/data/local/prefs_auth_repository.dart';
-import 'package:smart_home_app/data/local/prefs_device_repository.dart';
+import 'package:smart_home_app/data/mqtt/mqtt_sensor_service.dart';
+import 'package:smart_home_app/data/network/connectivity_network_service.dart';
+import 'package:smart_home_app/di/app_dependencies.dart';
+import 'package:smart_home_app/di/remote_dependencies.dart';
 import 'package:smart_home_app/ui/routes/app_routes.dart';
 import 'package:smart_home_app/ui/theme/app_theme.dart';
 
 // Точка складання залежностей (composition root): лише тут
-// вибираються конкретні реалізації репозиторіїв. Щоб перейти на
-// REST API, достатньо підставити інші класи в цих двох рядках.
+// вибираються конкретні реалізації. Лаб. №5: локальні репозиторії
+// (PrefsAuthRepository, PrefsDeviceRepository) замінено на мережеві
+// (Firebase REST) — код UI при цьому не змінювався.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  const latency = Duration(milliseconds: 600);
-  final authRepository = PrefsAuthRepository(prefs, latency: latency);
-  final deviceRepository = PrefsDeviceRepository(prefs, latency: latency);
+  final repositories = createRemoteRepositories(prefs);
 
-  // Якщо сесія збережена — одразу відкриваємо головний екран.
-  final user = await authRepository.getCurrentUser();
+  final deps = AppDependencies(
+    authRepository: repositories.auth,
+    deviceRepository: repositories.devices,
+    networkService: ConnectivityNetworkService(),
+    sensorService: MqttSensorService(),
+  );
+
+  // Автологін: якщо JWT-сесія збережена — одразу на головний екран,
+  // навіть без інтернету (профіль береться з локального кешу).
+  final user = await deps.authRepository.getCurrentUser();
 
   runApp(
     SmartHomeApp(
       router: AppRoutes.createRouter(
-        authRepository: authRepository,
-        deviceRepository: deviceRepository,
+        deps,
         initialLocation: user == null ? AppRoutes.login : AppRoutes.main,
       ),
     ),

@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:smart_home_app/domain/repositories/auth_repository.dart';
-import 'package:smart_home_app/domain/repositories/device_repository.dart';
+import 'package:smart_home_app/di/app_dependencies.dart';
 import 'package:smart_home_app/ui/screens/login_screen.dart';
 import 'package:smart_home_app/ui/screens/main_screen.dart';
 import 'package:smart_home_app/ui/screens/registration_screen.dart';
@@ -14,9 +13,10 @@ abstract final class AppRoutes {
 
   static const List<String> all = [login, registration, main, profile];
 
-  static GoRouter createRouter({
-    required IAuthRepository authRepository,
-    required IDeviceRepository deviceRepository,
+  // Екрани отримують лише абстракції з [AppDependencies] —
+  // роутер не знає, звідки беруться дані.
+  static GoRouter createRouter(
+    AppDependencies deps, {
     String initialLocation = login,
   }) {
     return GoRouter(
@@ -24,26 +24,33 @@ abstract final class AppRoutes {
       routes: [
         GoRoute(
           path: login,
-          builder: (_, _) => LoginScreen(authRepository: authRepository),
+          builder: (_, _) => LoginScreen(
+            authRepository: deps.authRepository,
+            networkService: deps.networkService,
+          ),
           routes: [
             GoRoute(
               path: 'registration',
-              builder: (_, _) =>
-                  RegistrationScreen(authRepository: authRepository),
+              builder: (_, _) => RegistrationScreen(
+                authRepository: deps.authRepository,
+                networkService: deps.networkService,
+              ),
             ),
           ],
         ),
         GoRoute(
           path: main,
           builder: (_, _) => MainScreen(
-            authRepository: authRepository,
-            deviceRepository: deviceRepository,
+            authRepository: deps.authRepository,
+            deviceRepository: deps.deviceRepository,
+            networkService: deps.networkService,
+            sensorService: deps.sensorService,
           ),
           routes: [
             GoRoute(
               path: 'profile',
               builder: (_, _) =>
-                  UserProfileScreen(authRepository: authRepository),
+                  UserProfileScreen(authRepository: deps.authRepository),
             ),
           ],
         ),
