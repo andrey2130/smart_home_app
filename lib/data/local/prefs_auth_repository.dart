@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_home_app/domain/entities/user.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
+import 'package:smart_home_app/domain/repositories/session_storage.dart';
 import 'package:smart_home_app/domain/validators.dart';
 
 // Реалізація [IAuthRepository] на shared_preferences.
@@ -11,15 +12,21 @@ import 'package:smart_home_app/domain/validators.dart';
 // email -> {name, passwordHash, phone?, address?}.
 // Пароль ніколи не зберігається у відкритому вигляді — лише SHA-256 хеш.
 class PrefsAuthRepository implements IAuthRepository {
-  const PrefsAuthRepository(this._prefs, {this.latency = Duration.zero});
+  const PrefsAuthRepository(
+    this._prefs,
+    this._session, {
+    this.latency = Duration.zero,
+  });
 
   final SharedPreferences _prefs;
+
+  // Сесія (токен) зберігається окремо — у захищеному сховищі.
+  final ISessionStorage _session;
 
   // Штучна затримка, щоб на UI був помітний індикатор завантаження.
   final Duration latency;
 
   static const String _usersKey = 'auth.users';
-  static const String _sessionKey = 'auth.session';
 
   @override
   Future<User> register({
@@ -43,7 +50,7 @@ class PrefsAuthRepository implements IAuthRepository {
     final user = User(name: name.trim(), email: key);
     users[key] = {'name': user.name, 'passwordHash': _hash(key, password)};
     await _writeUsers(users);
-    await _prefs.setString(_sessionKey, key);
+    await _session.saveSession(key);
     return user;
   }
 
@@ -55,13 +62,13 @@ class PrefsAuthRepository implements IAuthRepository {
     if (record == null || record['passwordHash'] != _hash(key, password)) {
       throw const AuthException('Невірний email або пароль');
     }
-    await _prefs.setString(_sessionKey, key);
+    await _session.saveSession(key);
     return _toUser(key, record);
   }
 
   @override
   Future<User?> getCurrentUser() async {
-    final email = _prefs.getString(_sessionKey);
+    final email = await _session.readSession();
     final record = email == null ? null : _readUsers()[email];
     if (email == null || record == null) return null;
     return _toUser(email, record);
@@ -99,7 +106,7 @@ class PrefsAuthRepository implements IAuthRepository {
   }
 
   @override
-  Future<void> logout() => _prefs.remove(_sessionKey);
+  Future<void> logout() => _session.clearSession();
 
   User _toUser(String email, Map<String, Object?> record) => User(
     name: record['name'] as String,

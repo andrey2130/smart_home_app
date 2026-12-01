@@ -1,5 +1,4 @@
 import 'package:smart_home_app/domain/entities/device.dart';
-import 'package:smart_home_app/domain/entities/sensor_reading.dart';
 import 'package:smart_home_app/domain/entities/user.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/domain/repositories/device_repository.dart';
@@ -95,9 +94,4 @@ class FakeDeviceRepository implements IDeviceRepository {
   @override
   Future<void> deleteDevice(String ownerEmail, String deviceId) async =>
       devices.removeWhere((d) => d.id == deviceId);
-
-  @override
-  Future<List<SensorReading>> getSensorReadings() async => const [
-    SensorReading(type: SensorType.temperature, value: '22 °C'),
-  ];
 }
