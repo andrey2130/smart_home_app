@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smart_home_app/domain/entities/device.dart';
-import 'package:smart_home_app/domain/entities/sensor_reading.dart';
 import 'package:smart_home_app/domain/entities/user.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/domain/repositories/device_repository.dart';
+import 'package:smart_home_app/domain/services/network_service.dart';
+import 'package:smart_home_app/domain/services/sensor_service.dart';
 import 'package:smart_home_app/ui/routes/app_routes.dart';
-import 'package:smart_home_app/ui/theme/app_spacing.dart';
 import 'package:smart_home_app/ui/widgets/app_snack_bar.dart';
 import 'package:smart_home_app/ui/widgets/confirm_dialog.dart';
+import 'package:smart_home_app/ui/widgets/dashboard_app_bar.dart';
 import 'package:smart_home_app/ui/widgets/dashboard_content.dart';
 import 'package:smart_home_app/ui/widgets/device_form_sheet.dart';
-import 'package:smart_home_app/ui/widgets/user_avatar.dart';
+import 'package:smart_home_app/ui/widgets/live_sensors_section.dart';
+import 'package:smart_home_app/ui/widgets/network_banner.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({
     required this.authRepository,
     required this.deviceRepository,
+    required this.networkService,
+    required this.sensorService,
     super.key,
   });
 
   final IAuthRepository authRepository;
   final IDeviceRepository deviceRepository;
+  final INetworkService networkService;
+  final ISensorService sensorService;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -30,7 +36,6 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   User? _user;
   List<Device> _devices = const [];
-  List<SensorReading> _sensors = const [];
   bool _isLoading = true;
 
   IDeviceRepository get _repo => widget.deviceRepository;
@@ -47,12 +52,10 @@ class _MainScreenState extends State<MainScreen> {
     if (user == null) return context.go(AppRoutes.login);
 
     final devices = await _repo.getDevices(user.email);
-    final sensors = await _repo.getSensorReadings();
     if (!mounted) return;
     setState(() {
       _user = user;
       _devices = devices;
-      _sensors = sensors;
       _isLoading = false;
     });
   }
@@ -113,23 +116,13 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = _user;
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(user == null ? 'Smart Home' : 'Привіт, ${user.firstName}!'),
-        actions: [
-          if (user != null)
-            IconButton(
-              tooltip: 'Профіль',
-              onPressed: () async {
-                await context.push(AppRoutes.profile);
-                await _load(); // імʼя могло змінитись у профілі
-              },
-              icon: UserAvatar(initials: user.initials, radius: 18),
-            ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
+      appBar: DashboardAppBar(
+        user: _user,
+        onProfileTap: () async {
+          await context.push(AppRoutes.profile);
+          await _load(); // дані профілю могли змінитись
+        },
       ),
       floatingActionButton: _isLoading
           ? null
@@ -139,14 +132,26 @@ class _MainScreenState extends State<MainScreen> {
               label: const Text('Додати'),
             ),
       body: SafeArea(
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : DashboardContent(
-                sensors: _sensors,
-                devices: _devices,
-                onToggle: _toggle,
-                onEdit: (device) => _openForm(device: device),
-              ),
+        child: Column(
+          children: [
+            NetworkBanner(
+              networkService: widget.networkService,
+              warnIfOfflineOnStart: true,
+            ),
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : DashboardContent(
+                      header: LiveSensorsSection(
+                        sensorService: widget.sensorService,
+                      ),
+                      devices: _devices,
+                      onToggle: _toggle,
+                      onEdit: (device) => _openForm(device: device),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -5,12 +5,12 @@ import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/ui/routes/app_routes.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
 import 'package:smart_home_app/ui/widgets/app_snack_bar.dart';
+import 'package:smart_home_app/ui/widgets/confirm_dialog.dart';
 import 'package:smart_home_app/ui/widgets/edit_profile_sheet.dart';
 import 'package:smart_home_app/ui/widgets/primary_button.dart';
+import 'package:smart_home_app/ui/widgets/profile_details.dart';
 import 'package:smart_home_app/ui/widgets/profile_header.dart';
 import 'package:smart_home_app/ui/widgets/responsive_center.dart';
-import 'package:smart_home_app/ui/widgets/settings_group.dart';
-import 'package:smart_home_app/ui/widgets/settings_tile.dart';
 
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({required this.authRepository, super.key});
@@ -23,7 +23,6 @@ class UserProfileScreen extends StatefulWidget {
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
   static const double _wideBreakpoint = 720;
-  static const String _notSet = 'Не вказано';
 
   User? _user;
   bool _isSaving = false;
@@ -53,6 +52,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Future<void> _logout() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Вийти з акаунта?',
+      message: 'Щоб знову керувати домом, потрібно буде увійти ще раз.',
+      confirmLabel: 'Вийти',
+    );
+    if (!confirmed) return;
     await widget.authRepository.logout();
     if (mounted) context.go(AppRoutes.login);
   }
@@ -97,31 +103,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SettingsGroup(
-          title: 'Особисті дані',
-          children: [
-            SettingsTile(
-              icon: Icons.person,
-              title: 'Імʼя',
-              subtitle: user.name,
-            ),
-            SettingsTile(
-              icon: Icons.email,
-              title: 'Email',
-              subtitle: user.email,
-            ),
-            SettingsTile(
-              icon: Icons.phone,
-              title: 'Телефон',
-              subtitle: user.phone ?? _notSet,
-            ),
-            SettingsTile(
-              icon: Icons.home_work,
-              title: 'Адреса будинку',
-              subtitle: user.address ?? _notSet,
-            ),
-          ],
-        ),
+        ProfileDetails(user: user),
         const SizedBox(height: AppSpacing.lg),
         PrimaryButton(
           label: 'Вийти',

@@ -6,6 +6,8 @@ import 'package:smart_home_app/domain/entities/device.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/domain/validators.dart';
 
+import 'fakes/fake_services.dart';
+
 void main() {
   group('Validators', () {
     test('email requires @ and domain', () {
@@ -41,11 +43,13 @@ void main() {
   group('PrefsAuthRepository', () {
     late SharedPreferences prefs;
     late PrefsAuthRepository repo;
+    late FakeSessionStorage session;
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
-      repo = PrefsAuthRepository(prefs);
+      session = FakeSessionStorage();
+      repo = PrefsAuthRepository(prefs, session);
     });
 
     test('register -> logout -> login', () async {
@@ -74,7 +78,7 @@ void main() {
         phone: '+380 67 123 45 67',
         address: 'Львів, вул. Наукова, 7',
       ));
-      final user = await PrefsAuthRepository(prefs).getCurrentUser();
+      final user = await PrefsAuthRepository(prefs, session).getCurrentUser();
       expect(user?.name, 'Андрій Дуда');
       expect(user?.phone, '+380671234567');
       expect(user?.address, 'Львів, вул. Наукова, 7');

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_home_app/data/mock/default_devices.dart';
 import 'package:smart_home_app/domain/entities/device.dart';
-import 'package:smart_home_app/domain/entities/sensor_reading.dart';
 import 'package:smart_home_app/domain/repositories/device_repository.dart';
 
 // Реалізація [IDeviceRepository] на shared_preferences.
@@ -56,12 +55,6 @@ class PrefsDeviceRepository implements IDeviceRepository {
   Future<void> deleteDevice(String ownerEmail, String deviceId) async {
     final devices = await getDevices(ownerEmail);
     await _write(ownerEmail, devices.where((d) => d.id != deviceId).toList());
-  }
-
-  @override
-  Future<List<SensorReading>> getSensorReadings() async {
-    // Реальні сенсори підключимо через REST API в наступних лабах.
-    return DefaultDevices.sensors;
   }
 
   String _key(String ownerEmail) => 'devices.$ownerEmail';
