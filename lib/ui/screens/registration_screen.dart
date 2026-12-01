@@ -58,7 +58,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         password: _password.text,
       );
       if (mounted) context.go(AppRoutes.main);
-    } on AuthException catch (e) {
+    } on AppException catch (e) {
       if (mounted) showAppSnackBar(context, e.message, isError: true);
     } finally {
       if (mounted) setState(() => _isLoading = false);

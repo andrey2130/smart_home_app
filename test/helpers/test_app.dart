@@ -27,6 +27,10 @@ class TestApp {
     networkService: network,
     sensorService: sensors,
   );
+
+  Widget widget(String route) => SmartHomeApp(
+    router: AppRoutes.createRouter(deps, initialLocation: route),
+  );
 }
 
 Future<TestApp> pumpApp(
