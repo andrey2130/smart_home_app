@@ -34,6 +34,9 @@ Future<DeviceFormResult?> showDeviceFormSheet(
   );
 }
 
+// StatefulWidget лише для TextEditingController. Значення списків
+// тримає сам DropdownButtonFormField — тут вони лише запамʼятовуються
+// для чернетки, тож setState не потрібен.
 class _DeviceForm extends StatefulWidget {
   const _DeviceForm({this.device});
 
@@ -100,7 +103,7 @@ class _DeviceFormState extends State<_DeviceForm> {
                 for (final room in DeviceRooms.values)
                   DropdownMenuItem(value: room, child: Text(room)),
               ],
-              onChanged: (room) => setState(() => _room = room ?? _room),
+              onChanged: (room) => _room = room ?? _room,
             ),
             const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<DeviceType>(
@@ -110,7 +113,7 @@ class _DeviceFormState extends State<_DeviceForm> {
                 for (final type in DeviceType.values)
                   DropdownMenuItem(value: type, child: Text(type.label)),
               ],
-              onChanged: (type) => setState(() => _type = type ?? _type),
+              onChanged: (type) => _type = type ?? _type,
             ),
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(label: 'Зберегти', onPressed: _save),

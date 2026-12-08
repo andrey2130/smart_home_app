@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home_app/domain/entities/device.dart';
+import 'package:smart_home_app/logic/devices/room_filter_cubit.dart';
 import 'package:smart_home_app/ui/theme/app_colors.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
 import 'package:smart_home_app/ui/widgets/adaptive_grid.dart';
@@ -9,10 +11,12 @@ import 'package:smart_home_app/ui/widgets/room_filter_bar.dart';
 import 'package:smart_home_app/ui/widgets/section_title.dart';
 
 // Вміст головного екрана: блок сенсорів, фільтр кімнат і сітка пристроїв.
-class DashboardContent extends StatefulWidget {
+// Вибрана кімната — у [RoomFilterCubit].
+class DashboardContent extends StatelessWidget {
   const DashboardContent({
     required this.header,
     required this.devices,
+    required this.activeCount,
     required this.onToggle,
     required this.onEdit,
     super.key,
@@ -21,23 +25,17 @@ class DashboardContent extends StatefulWidget {
   // Верхній блок — показники сенсорів у реальному часі.
   final Widget header;
   final List<Device> devices;
+  final int activeCount;
   final void Function(Device device, bool isOn) onToggle;
   final ValueChanged<Device> onEdit;
 
   @override
-  State<DashboardContent> createState() => _DashboardContentState();
-}
-
-class _DashboardContentState extends State<DashboardContent> {
-  static const String _allRooms = 'Усі';
-  String _room = _allRooms;
-
-  @override
   Widget build(BuildContext context) {
-    final devices = widget.devices
-        .where((d) => _room == _allRooms || d.room == _room)
+    const allRooms = RoomFilterCubit.allRooms;
+    final room = context.watch<RoomFilterCubit>().state;
+    final visible = devices
+        .where((d) => room == allRooms || d.room == room)
         .toList();
-    final activeCount = widget.devices.where((d) => d.isOn).length;
 
     return ListView(
       // Нижній відступ, щоб FAB не перекривав останні картки.
@@ -52,19 +50,19 @@ class _DashboardContentState extends State<DashboardContent> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              widget.header,
+              header,
               const SizedBox(height: AppSpacing.lg),
               SectionTitle(
                 title: 'Пристрої',
-                trailing: '$activeCount з ${widget.devices.length} активні',
+                trailing: '$activeCount з ${devices.length} активні',
               ),
               RoomFilterBar(
-                rooms: const [_allRooms, ...DeviceRooms.values],
-                selected: _room,
-                onSelected: (room) => setState(() => _room = room),
+                rooms: const [allRooms, ...DeviceRooms.values],
+                selected: room,
+                onSelected: context.read<RoomFilterCubit>().select,
               ),
               const SizedBox(height: AppSpacing.md),
-              if (devices.isEmpty)
+              if (visible.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(AppSpacing.xl),
                   child: Text(
@@ -77,12 +75,12 @@ class _DashboardContentState extends State<DashboardContent> {
                 AdaptiveGrid(
                   itemHeight: 150,
                   children: [
-                    for (final device in devices)
+                    for (final device in visible)
                       DeviceCard(
                         key: ValueKey(device.id),
                         device: device,
-                        onToggle: (isOn) => widget.onToggle(device, isOn),
-                        onTap: () => widget.onEdit(device),
+                        onToggle: (isOn) => onToggle(device, isOn),
+                        onTap: () => onEdit(device),
                       ),
                   ],
                 ),

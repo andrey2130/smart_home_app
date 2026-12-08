@@ -1,45 +1,34 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:smart_home_app/domain/services/network_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_home_app/logic/network/network_cubit.dart';
 import 'package:smart_home_app/ui/theme/app_colors.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
 
 // Червона плашка вгорі екрана, поки немає інтернету.
-// Слухає [INetworkService] у реальному часі.
-class NetworkBanner extends StatefulWidget {
-  const NetworkBanner({
-    required this.networkService,
-    super.key,
-    this.warnIfOfflineOnStart = false,
-  });
-
-  final INetworkService networkService;
+// Стан мережі приходить з [NetworkCubit].
+class NetworkBanner extends StatelessWidget {
+  const NetworkBanner({super.key, this.warnIfOfflineOnStart = false});
 
   // Показати діалог, якщо мережі немає вже при відкритті екрана
   // (офлайн-автологін — режим обмеженої функціональності).
   final bool warnIfOfflineOnStart;
 
   @override
-  State<NetworkBanner> createState() => _NetworkBannerState();
-}
-
-class _NetworkBannerState extends State<NetworkBanner> {
-  bool _isOnline = true;
-  StreamSubscription<bool>? _subscription;
-
-  @override
-  void initState() {
-    super.initState();
-    _subscription = widget.networkService.onStatusChanged.listen(_update);
-    unawaited(_checkOnStart());
+  Widget build(BuildContext context) {
+    return BlocConsumer<NetworkCubit, NetworkState>(
+      listenWhen: (_, state) => warnIfOfflineOnStart && state.offlineAtStart,
+      listener: (context, _) => _showOfflineDialog(context),
+      builder: (context, state) => AnimatedSize(
+        duration: const Duration(milliseconds: 250),
+        child: state.isOnline
+            ? const SizedBox(width: double.infinity)
+            : const _OfflineStrip(),
+      ),
+    );
   }
 
-  Future<void> _checkOnStart() async {
-    final isOnline = await widget.networkService.isOnline();
-    _update(isOnline);
-    if (isOnline || !widget.warnIfOfflineOnStart || !mounted) return;
-    await showDialog<void>(
+  static Future<void> _showOfflineDialog(BuildContext context) {
+    return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.wifi_off, color: AppColors.danger),
@@ -57,48 +46,35 @@ class _NetworkBannerState extends State<NetworkBanner> {
       ),
     );
   }
+}
 
-  void _update(bool isOnline) {
-    if (mounted && isOnline != _isOnline) {
-      setState(() => _isOnline = isOnline);
-    }
-  }
-
-  @override
-  void dispose() {
-    unawaited(_subscription?.cancel());
-    super.dispose();
-  }
+class _OfflineStrip extends StatelessWidget {
+  const _OfflineStrip();
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 250),
-      child: _isOnline
-          ? const SizedBox(width: double.infinity)
-          : const ColoredBox(
-              key: Key('offlineBanner'),
-              color: AppColors.danger,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.wifi_off, color: Colors.white),
-                    SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        'Немає інтернету. Обмежений режим: '
-                        'дані сенсорів недоступні.',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
+    return const ColoredBox(
+      key: Key('offlineBanner'),
+      color: AppColors.danger,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.wifi_off, color: Colors.white),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                'Немає інтернету. Обмежений режим: '
+                'дані сенсорів недоступні.',
+                style: TextStyle(color: Colors.white),
               ),
             ),
+          ],
+        ),
+      ),
     );
   }
 }
