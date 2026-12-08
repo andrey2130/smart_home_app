@@ -42,4 +42,12 @@ extension SensorTypeUi on SensorType {
     SensorType.light => 'Освітлення',
     SensorType.power => 'Споживання',
   };
+
+  // Форматує сире значення з MQTT з одиницями виміру.
+  String format(double value) => switch (this) {
+    SensorType.temperature => '${value.toStringAsFixed(1)} °C',
+    SensorType.humidity => '${value.round()} %',
+    SensorType.light => '${value.round()} lx',
+    SensorType.power => '${value.toStringAsFixed(2)} кВт',
+  };
 }

@@ -1,7 +1,6 @@
 import 'package:smart_home_app/domain/entities/device.dart';
-import 'package:smart_home_app/domain/entities/sensor_reading.dart';
 
-// Стартові дані для нового користувача.
+// Стартовий набір пристроїв для нового користувача.
 abstract final class DefaultDevices {
   static const List<Device> values = [
     Device(
@@ -32,12 +31,5 @@ abstract final class DefaultDevices {
       type: DeviceType.lock,
       isOn: true,
     ),
-  ];
-
-  static const List<SensorReading> sensors = [
-    SensorReading(type: SensorType.temperature, value: '22.5 °C'),
-    SensorReading(type: SensorType.humidity, value: '45 %'),
-    SensorReading(type: SensorType.light, value: '320 lx'),
-    SensorReading(type: SensorType.power, value: '1.2 кВт'),
   ];
 }

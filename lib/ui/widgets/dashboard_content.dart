@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:smart_home_app/domain/entities/device.dart';
-import 'package:smart_home_app/domain/entities/sensor_reading.dart';
 import 'package:smart_home_app/ui/theme/app_colors.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
 import 'package:smart_home_app/ui/widgets/adaptive_grid.dart';
@@ -8,19 +7,19 @@ import 'package:smart_home_app/ui/widgets/device_card.dart';
 import 'package:smart_home_app/ui/widgets/responsive_center.dart';
 import 'package:smart_home_app/ui/widgets/room_filter_bar.dart';
 import 'package:smart_home_app/ui/widgets/section_title.dart';
-import 'package:smart_home_app/ui/widgets/sensor_tile.dart';
 
-// Вміст головного екрана: сенсори, фільтр кімнат і сітка пристроїв.
+// Вміст головного екрана: блок сенсорів, фільтр кімнат і сітка пристроїв.
 class DashboardContent extends StatefulWidget {
   const DashboardContent({
-    required this.sensors,
+    required this.header,
     required this.devices,
     required this.onToggle,
     required this.onEdit,
     super.key,
   });
 
-  final List<SensorReading> sensors;
+  // Верхній блок — показники сенсорів у реальному часі.
+  final Widget header;
   final List<Device> devices;
   final void Function(Device device, bool isOn) onToggle;
   final ValueChanged<Device> onEdit;
@@ -53,15 +52,7 @@ class _DashboardContentState extends State<DashboardContent> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionTitle(title: 'Клімат'),
-              AdaptiveGrid(
-                itemHeight: 84,
-                minItemWidth: 170,
-                children: [
-                  for (final reading in widget.sensors)
-                    SensorTile(reading: reading),
-                ],
-              ),
+              widget.header,
               const SizedBox(height: AppSpacing.lg),
               SectionTitle(
                 title: 'Пристрої',
