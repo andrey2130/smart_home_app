@@ -6,9 +6,12 @@ import 'package:smart_home_app/ui/widgets/user_avatar.dart';
 
 // Шапка профілю: великий аватар, імʼя та email.
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader({required this.user, super.key});
+  const ProfileHeader({required this.user, super.key, this.onAvatarLongPress});
 
   final User user;
+
+  // Прихована дія (пасхалка) на довге натискання аватара.
+  final VoidCallback? onAvatarLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +19,11 @@ class ProfileHeader extends StatelessWidget {
 
     return Column(
       children: [
-        UserAvatar(initials: user.initials, radius: 48),
+        GestureDetector(
+          key: const Key('profileAvatar'),
+          onLongPress: onAvatarLongPress,
+          child: UserAvatar(initials: user.initials, radius: 48),
+        ),
         const SizedBox(height: AppSpacing.md),
         Text(
           user.name,

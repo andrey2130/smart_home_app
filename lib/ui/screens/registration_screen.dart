@@ -1,40 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smart_home_app/domain/repositories/auth_repository.dart';
-import 'package:smart_home_app/domain/services/network_service.dart';
 import 'package:smart_home_app/domain/validators.dart';
-import 'package:smart_home_app/ui/routes/app_routes.dart';
+import 'package:smart_home_app/logic/auth/auth_form_cubit.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
-import 'package:smart_home_app/ui/widgets/app_snack_bar.dart';
 import 'package:smart_home_app/ui/widgets/app_text_field.dart';
 import 'package:smart_home_app/ui/widgets/auth_footer_link.dart';
 import 'package:smart_home_app/ui/widgets/auth_layout.dart';
-import 'package:smart_home_app/ui/widgets/primary_button.dart';
+import 'package:smart_home_app/ui/widgets/auth_submit_button.dart';
 
+// StatefulWidget лише для TextEditingController (локальний стан UI).
+// Реєстрацію виконує [AuthFormCubit], перехід — SessionCubit.
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({
-    required this.authRepository,
-    required this.networkService,
-    super.key,
-  });
-
-  final IAuthRepository authRepository;
-  final INetworkService networkService;
+  const RegistrationScreen({super.key});
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
 }
 
 class _RegistrationScreenState extends State<RegistrationScreen> {
-  static const String _offlineMessage =
-      'Немає зʼєднання з інтернетом. Перевірте мережу та спробуйте ще раз.';
-
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -44,25 +33,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _isLoading = true);
-    try {
-      if (!await widget.networkService.isOnline()) {
-        if (mounted) showAppSnackBar(context, _offlineMessage, isError: true);
-        return;
-      }
-      await widget.authRepository.register(
-        name: _name.text,
-        email: _email.text,
-        password: _password.text,
-      );
-      if (mounted) context.go(AppRoutes.main);
-    } on AppException catch (e) {
-      if (mounted) showAppSnackBar(context, e.message, isError: true);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    context.read<AuthFormCubit>().register(
+      name: _name.text,
+      email: _email.text,
+      password: _password.text,
+    );
   }
 
   @override
@@ -117,11 +94,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: AppSpacing.lg),
-          PrimaryButton(
-            label: 'Зареєструватися',
-            isLoading: _isLoading,
-            onPressed: _submit,
-          ),
+          AuthSubmitButton(label: 'Зареєструватися', onPressed: _submit),
         ],
       ),
     );

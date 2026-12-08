@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:smart_home_app/domain/entities/sensor_reading.dart';
 import 'package:smart_home_app/domain/repositories/session_storage.dart';
+import 'package:smart_home_app/domain/services/flashlight_service.dart';
 import 'package:smart_home_app/domain/services/network_service.dart';
 import 'package:smart_home_app/domain/services/sensor_service.dart';
 
@@ -74,4 +75,20 @@ class FakeSessionStorage implements ISessionStorage {
 
   @override
   Future<void> clearSession() async => _email = null;
+}
+
+// Ліхтарик без заліза: error імітує iOS чи пристрій без спалаху.
+class FakeFlashlightService implements IFlashlightService {
+  bool isOn = false;
+  FlashlightUnavailableException? error;
+
+  @override
+  Future<bool> toggle() async {
+    final error = this.error;
+    if (error != null) throw error;
+    return isOn = !isOn;
+  }
+
+  @override
+  Future<void> turnOff() async => isOn = false;
 }

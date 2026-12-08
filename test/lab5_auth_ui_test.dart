@@ -89,7 +89,7 @@ void main() {
     expect(user?.name, 'Андрій');
   });
 
-  group('FutureBuilder states on main screen', () {
+  group('DevicesCubit states on main screen', () {
     testWidgets('Loading → Success', (tester) async {
       final gate = Completer<void>();
       final app = TestApp(user: demoUser)..devices.gate = gate;
