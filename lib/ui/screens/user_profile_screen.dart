@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_home_app/domain/entities/user.dart';
+import 'package:smart_home_app/logic/flashlight/flashlight_cubit.dart';
 import 'package:smart_home_app/logic/profile/profile_cubit.dart';
 import 'package:smart_home_app/logic/session/session_cubit.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
@@ -8,6 +9,7 @@ import 'package:smart_home_app/ui/widgets/app_snack_bar.dart';
 import 'package:smart_home_app/ui/widgets/async_error_view.dart';
 import 'package:smart_home_app/ui/widgets/confirm_dialog.dart';
 import 'package:smart_home_app/ui/widgets/edit_profile_sheet.dart';
+import 'package:smart_home_app/ui/widgets/flashlight_listener.dart';
 import 'package:smart_home_app/ui/widgets/profile_layout.dart';
 import 'package:smart_home_app/ui/widgets/responsive_center.dart';
 
@@ -29,7 +31,9 @@ class UserProfileScreen extends StatelessWidget {
           ),
           SessionAuthenticated(:final user) => SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: ResponsiveCenter(child: _ProfileBody(user)),
+            child: FlashlightListener(
+              child: ResponsiveCenter(child: _ProfileBody(user)),
+            ),
           ),
           _ => const Center(child: CircularProgressIndicator()),
         },
@@ -60,6 +64,8 @@ class _ProfileBody extends StatelessWidget {
         isSaving: state is ProfileSaving,
         onEdit: () => _edit(context),
         onLogout: () => _logout(context),
+        // Пасхалка: довге натискання на аватар вмикає ліхтарик.
+        onAvatarLongPress: context.read<FlashlightCubit>().toggle,
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:smart_home_app/di/service_locator.dart';
 import 'package:smart_home_app/domain/entities/user.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/domain/repositories/device_repository.dart';
+import 'package:smart_home_app/domain/services/flashlight_service.dart';
 import 'package:smart_home_app/domain/services/network_service.dart';
 import 'package:smart_home_app/domain/services/sensor_service.dart';
 import 'package:smart_home_app/logic/session/session_cubit.dart';
@@ -26,7 +27,8 @@ class TestApp {
       ..registerSingleton<IAuthRepository>(auth)
       ..registerSingleton<IDeviceRepository>(devices)
       ..registerSingleton<INetworkService>(network)
-      ..registerSingleton<ISensorService>(sensors);
+      ..registerSingleton<ISensorService>(sensors)
+      ..registerSingleton<IFlashlightService>(flashlight);
     registerLogicModule(sl);
     // Те саме, що автологін у main(): сесія відома до старту UI.
     if (user != null) session.signedIn(user);
@@ -36,6 +38,7 @@ class TestApp {
   final FakeDeviceRepository devices = FakeDeviceRepository();
   final FakeNetworkService network;
   final FakeSensorService sensors = FakeSensorService();
+  final FakeFlashlightService flashlight = FakeFlashlightService();
 
   SessionCubit get session => sl<SessionCubit>();
 

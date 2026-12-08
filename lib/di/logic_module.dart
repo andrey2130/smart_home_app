@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:smart_home_app/logic/auth/auth_form_cubit.dart';
 import 'package:smart_home_app/logic/devices/devices_cubit.dart';
 import 'package:smart_home_app/logic/devices/room_filter_cubit.dart';
+import 'package:smart_home_app/logic/flashlight/flashlight_cubit.dart';
 import 'package:smart_home_app/logic/network/network_cubit.dart';
 import 'package:smart_home_app/logic/profile/profile_cubit.dart';
 import 'package:smart_home_app/logic/sensors/sensors_cubit.dart';
@@ -19,5 +20,6 @@ void registerLogicModule(GetIt sl) {
     ..registerFactory(RoomFilterCubit.new)
     ..registerFactory(() => SensorsCubit(sl()))
     ..registerFactory(() => NetworkCubit(sl()))
-    ..registerFactory(() => ProfileCubit(sl(), sl()));
+    ..registerFactory(() => ProfileCubit(sl(), sl()))
+    ..registerFactory(() => FlashlightCubit(sl()));
 }

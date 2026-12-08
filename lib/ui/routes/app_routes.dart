@@ -5,6 +5,7 @@ import 'package:smart_home_app/di/service_locator.dart';
 import 'package:smart_home_app/logic/auth/auth_form_cubit.dart';
 import 'package:smart_home_app/logic/devices/devices_cubit.dart';
 import 'package:smart_home_app/logic/devices/room_filter_cubit.dart';
+import 'package:smart_home_app/logic/flashlight/flashlight_cubit.dart';
 import 'package:smart_home_app/logic/network/network_cubit.dart';
 import 'package:smart_home_app/logic/profile/profile_cubit.dart';
 import 'package:smart_home_app/logic/sensors/sensors_cubit.dart';
@@ -51,8 +52,11 @@ abstract final class AppRoutes {
           routes: [
             GoRoute(
               path: 'profile',
-              builder: (_, _) => BlocProvider(
-                create: (_) => sl<ProfileCubit>(),
+              builder: (_, _) => MultiBlocProvider(
+                providers: [
+                  BlocProvider(create: (_) => sl<ProfileCubit>()),
+                  BlocProvider(create: (_) => sl<FlashlightCubit>()),
+                ],
                 child: const UserProfileScreen(),
               ),
             ),

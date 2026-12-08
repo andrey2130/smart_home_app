@@ -63,4 +63,14 @@ void main() {
       );
     }
   });
+
+  test('MethodChannel lives only in the plugin, not in the app', () {
+    for (final file in _dartFiles('lib')) {
+      final source = file.readAsStringSync();
+      expect(source.contains('MethodChannel('), isFalse, reason: file.path);
+      if (source.contains('package:flashlight_plugin/')) {
+        expect(file.path, startsWith('lib/data/'), reason: file.path);
+      }
+    }
+  });
 }

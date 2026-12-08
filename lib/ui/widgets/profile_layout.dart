@@ -13,6 +13,7 @@ class ProfileLayout extends StatelessWidget {
     required this.onEdit,
     required this.onLogout,
     super.key,
+    this.onAvatarLongPress,
   });
 
   static const double _wideBreakpoint = 720;
@@ -21,13 +22,14 @@ class ProfileLayout extends StatelessWidget {
   final bool isSaving;
   final VoidCallback onEdit;
   final VoidCallback onLogout;
+  final VoidCallback? onAvatarLongPress;
 
   @override
   Widget build(BuildContext context) {
     final summary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProfileHeader(user: user),
+        ProfileHeader(user: user, onAvatarLongPress: onAvatarLongPress),
         const SizedBox(height: AppSpacing.lg),
         PrimaryButton(
           label: 'Редагувати профіль',

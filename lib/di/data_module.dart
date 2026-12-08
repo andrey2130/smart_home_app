@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:smart_home_app/data/cached_device_repository.dart';
+import 'package:smart_home_app/data/device/plugin_flashlight_service.dart';
 import 'package:smart_home_app/data/local/local_cache.dart';
 import 'package:smart_home_app/data/local/token_storage.dart';
 import 'package:smart_home_app/data/mqtt/mqtt_sensor_service.dart';
@@ -13,6 +14,7 @@ import 'package:smart_home_app/data/remote/remote_auth_repository.dart';
 import 'package:smart_home_app/data/remote/remote_device_repository.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/domain/repositories/device_repository.dart';
+import 'package:smart_home_app/domain/services/flashlight_service.dart';
 import 'package:smart_home_app/domain/services/network_service.dart';
 import 'package:smart_home_app/domain/services/sensor_service.dart';
 
@@ -46,5 +48,6 @@ void registerDataModule(GetIt sl) {
       () => CachedDeviceRepository(RemoteDeviceRepository(sl()), sl()),
     )
     ..registerLazySingleton<INetworkService>(ConnectivityNetworkService.new)
-    ..registerLazySingleton<ISensorService>(MqttSensorService.new);
+    ..registerLazySingleton<ISensorService>(MqttSensorService.new)
+    ..registerLazySingleton<IFlashlightService>(PluginFlashlightService.new);
 }
