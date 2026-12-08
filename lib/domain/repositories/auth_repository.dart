@@ -1,13 +1,11 @@
 import 'package:smart_home_app/domain/entities/user.dart';
+import 'package:smart_home_app/domain/errors.dart';
+
+export 'package:smart_home_app/domain/errors.dart';
 
 // Помилка бізнес-логіки авторизації з повідомленням для користувача.
-class AuthException implements Exception {
-  const AuthException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
+class AuthException extends AppException {
+  const AuthException(super.message);
 }
 
 // Контракт авторизації. UI залежить лише від цієї абстракції,

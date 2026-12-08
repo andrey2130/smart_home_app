@@ -5,6 +5,7 @@ import 'package:smart_home_app/domain/repositories/auth_repository.dart';
 import 'package:smart_home_app/ui/routes/app_routes.dart';
 import 'package:smart_home_app/ui/theme/app_spacing.dart';
 import 'package:smart_home_app/ui/widgets/app_snack_bar.dart';
+import 'package:smart_home_app/ui/widgets/async_error_view.dart';
 import 'package:smart_home_app/ui/widgets/confirm_dialog.dart';
 import 'package:smart_home_app/ui/widgets/edit_profile_sheet.dart';
 import 'package:smart_home_app/ui/widgets/primary_button.dart';
@@ -24,16 +25,13 @@ class UserProfileScreen extends StatefulWidget {
 class _UserProfileScreenState extends State<UserProfileScreen> {
   static const double _wideBreakpoint = 720;
 
-  User? _user;
+  // Профіль з сервера (або з кешу, якщо немає інтернету).
+  late Future<User?> _future = widget.authRepository.getCurrentUser();
   bool _isSaving = false;
 
-  @override
-  void initState() {
-    super.initState();
-    widget.authRepository.getCurrentUser().then((user) {
-      if (mounted) setState(() => _user = user);
-    });
-  }
+  void _reload() => setState(() {
+    _future = widget.authRepository.getCurrentUser();
+  });
 
   Future<void> _editProfile(User user) async {
     final draft = await showEditProfileSheet(context, user);
@@ -42,9 +40,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     try {
       final updated = await widget.authRepository.updateProfile(draft);
       if (!mounted) return;
-      setState(() => _user = updated);
+      setState(() {
+        _future = Future.value(updated);
+      });
       showAppSnackBar(context, 'Профіль оновлено');
-    } on AuthException catch (e) {
+    } on AppException catch (e) {
       if (mounted) showAppSnackBar(context, e.message, isError: true);
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -65,23 +65,32 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = _user;
     return Scaffold(
       appBar: AppBar(title: const Text('Профіль')),
       body: SafeArea(
-        child: user == null
-            ? const Center(child: CircularProgressIndicator())
-            : SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: ResponsiveCenter(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => _buildLayout(
-                      user,
-                      isWide: constraints.maxWidth >= _wideBreakpoint,
-                    ),
+        child: FutureBuilder<User?>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final user = snapshot.data;
+            if (user == null) {
+              return AsyncErrorView(error: snapshot.error, onRetry: _reload);
+            }
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: ResponsiveCenter(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => _buildLayout(
+                    user,
+                    isWide: constraints.maxWidth >= _wideBreakpoint,
                   ),
                 ),
               ),
+            );
+          },
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:smart_home_app/domain/entities/device.dart';
 import 'package:smart_home_app/domain/entities/user.dart';
 import 'package:smart_home_app/domain/repositories/auth_repository.dart';
@@ -69,8 +71,20 @@ class FakeDeviceRepository implements IDeviceRepository {
   ];
   int _nextId = 100;
 
+  // Керування з тесту: помилка запиту та «завислий» запит (стан Loading).
+  AppException? error;
+  Completer<void>? gate;
+
+  // true — помилка [error] кидається і для змін (update).
+  bool failWrites = false;
+
   @override
-  Future<List<Device>> getDevices(String ownerEmail) async => List.of(devices);
+  Future<List<Device>> getDevices(String ownerEmail) async {
+    await gate?.future;
+    final error = this.error;
+    if (error != null) throw error;
+    return List.of(devices);
+  }
 
   @override
   Future<Device> addDevice(String ownerEmail, DeviceDraft draft) async {
@@ -87,6 +101,8 @@ class FakeDeviceRepository implements IDeviceRepository {
 
   @override
   Future<void> updateDevice(String ownerEmail, Device device) async {
+    final error = this.error;
+    if (failWrites && error != null) throw error;
     final index = devices.indexWhere((d) => d.id == device.id);
     devices[index] = device;
   }
